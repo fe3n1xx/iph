@@ -7,13 +7,11 @@ Iph code must be ran in this order: <br>
 - Run (run()iph) - Add runtime arguments <br>
 - Functions/Types (#f) - Define functions and types <br>
 - Code (#c) - The code that runs <br>
-<br>
 To skip a specific part, use #skip <br>
 e.g. You have code that doesn't use custom functions or types:
 ```
 #skip f
 ```
-<br>
 All code within a part has to be indented within the #start and #end calls
 ```
 #start d
@@ -21,7 +19,6 @@ All code within a part has to be indented within the #start and #end calls
     #d num1 ##
 #end d
 ```
-<br>
 
 # Types
 There are 4 built types in iph:
@@ -43,10 +40,10 @@ bool("True"); - Change to Boolean
 To create custom types use #ct in the #f part:
 ```
 #start f
-    #ct (start: $, end: $) {
+    #t (start: $, end: $) {
         name | "",
         age | ##
-    }
+    };
 #end f
 ```
 Which you can then reference by doing something like this:
@@ -58,7 +55,82 @@ Which you can then reference by doing something like this:
     /*Outputs Jeffery*/
     /*Add 1 to age*/
     pre_defined_variable_1.age = cl(pre_defined_variable_1.age + 1);
-    out(pre_defined_variable_1.age)
+    out(pre_defined_variable_1.age);
     /*Outputs 59*/
+#end c
+```
+
+# Defining Variables and Functions
+Variables (indented in #d part):
+```
+#d <variable name> <value>;
+```
+e.g.
+```
+#d variable ""; /*Creates and empty string variable*/
+```
+Functions (indented in #f part):
+```
+#f <function name>(<variable>, <type>) { <code> };
+```
+e.g.
+```
+#start f
+    #f print(toPrint, "") {
+        out(toPrint);
+    };
+#end f
+
+#start c
+    print("Hello, World!");
+    /*Hello, World!*/
+#end c
+```
+
+
+# Headers and Extensions
+Headers (.h.iph/.h.ip) and Extensions (.e.iph/.e.ip) <br>
+Headers are used for global variables and functions
+They contain the d and f parts, but you add the call #global before #d or #f
+e.g.
+```
+#start d
+    #global #d variable1 "Hi";
+    #global #d variable2 #5#;
+#end d
+
+#start f
+    #global #f print(toPrint, "") {
+        out(toPrint);
+    };
+    #global #t (start: $, end: $) {
+        name | "",
+        age | ##
+    };
+#end f
+```
+Extensions are for running subprocesses, they are coded the same as regular (.ip/.iph) files <br>
+To run an Extension as a subprocess, use the rs(); function <br>
+e.g. <br>
+main.e.iph:
+```
+#skip i
+#skip d
+run()iph
+#skip f
+#start c
+    out("Hello, World!");
+#end c
+```
+main.iph
+```
+#start i
+    #i <main.e.iph> as main
+#end i
+#skip d
+run()iph
+#skip f
+#start c
+    rs(main);
 #end c
 ```
