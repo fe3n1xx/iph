@@ -37,10 +37,11 @@ flt(#71#); - Change to Float
 fp("/home/nm"); - Change to FilePath
 bool("True"); - Change to Boolean
 ```
-To create custom types use #ct in the #f part:
+To create custom types use #ct in the #f part: <br>
+You must include ```#i <oop.biiphf>``` to include object oriented programming
 ```
 #start f
-    #t (start: $, end: $) {
+    #t (start: $, end: $, fName: name) {
         name | "",
         age | ##
     };
@@ -59,6 +60,7 @@ Which you can then reference by doing something like this:
     /*Outputs 59*/
 #end c
 ```
+You can even change the name of the type fName and start/end markers with tch
 
 # Defining Variables and Functions
 Variables (indented in #d part):
