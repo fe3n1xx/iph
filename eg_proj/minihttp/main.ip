@@ -1,0 +1,25 @@
+#start i
+    #i <time.h.iph>
+    #i <random.h.iph>
+    #i <network.h.iph>
+#end i
+#start d
+    #d srv ##;
+    #d client ##;
+    #d req "";
+#end d
+run()iph
+#skip f
+#start c
+    out("[", timestamp(), "] Random roll: ", randInt(#1#, #100#), "\n");
+    srv = startServer(#8080#);
+    out("Listening on http://127.0.0.1:8080 ...\n");
+
+    #repeat 3 {
+        client = acceptClient(srv);
+        req = netRecv(client);
+        httpRespond(client, "Hello from IPH Server! Time: " + timestamp() + "\n");
+    }
+
+    netClose(srv);
+#end c

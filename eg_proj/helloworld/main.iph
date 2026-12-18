@@ -1,10 +1,7 @@
 #skip i
 #skip d
-
 run()iph
-
 #skip f
-
-#start c 
-    out("Hello, World!");
+#start c
+    out("Hello, World\n");
 #end c

@@ -1,0 +1,16 @@
+#skip i
+#start d
+    /**/
+    #d num1 ##;
+    #d num2 ##;
+    #d num3 ##;
+    #d num4 ##;
+    #d input "";
+#end d
+run()iph
+#skip f
+#start c
+    /**/
+    input = in("What?\n");
+    out(input, "\n");
+#end c

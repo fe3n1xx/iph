@@ -1,0 +1,50 @@
+#start d
+    #global #d PI /3.141592653589793/;
+    #global #d E /2.718281828459045/;
+    #global #d TAU /6.283185307179586/;
+#end d
+
+#start f
+    #global #f abs(x, //) {
+        #if (x < /0.0/) {
+            return cl(#0# - x);
+        }
+        return x;
+    };
+
+    #global #f max(a, // ,, b, //) {
+        #if (a > b) {
+            return a;
+        }
+        return b;
+    };
+
+    #global #f min(a, // ,, b, //) {
+        #if (a < b) {
+            return a;
+        }
+        return b;
+    };
+
+    #global #f pow(base, // ,, exp, ##) {
+        #d res /1.0/;
+        #if (exp == #0#) {
+            return /1.0/;
+        }
+        #repeat exp {
+            res = cl(res * base);
+        }
+        return res;
+    };
+
+    #global #f sqrt(n, //) {
+        #if (n <= /0.0/) {
+            return /0.0/;
+        }
+        #d guess cl(n / /2.0/);
+        #repeat 20 {
+            guess = cl((guess + (n / guess)) / /2.0/);
+        }
+        return guess;
+    };
+#end f

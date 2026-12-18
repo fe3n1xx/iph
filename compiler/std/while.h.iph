@@ -1,0 +1,12 @@
+#start d
+    #global #d WHILE_MAX #1000000#;
+#end d
+
+#start f
+    #global #f shouldRun(cond, <<True>>) {
+        #if (cond == <<True>>) {
+            return <<True>>;
+        }
+        return <<False>>;
+    };
+#end f

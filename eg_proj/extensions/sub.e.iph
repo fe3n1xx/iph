@@ -1,0 +1,7 @@
+#skip i
+#skip d
+run()iph
+#skip f
+#start c
+    out("Extension subprocess ran!\n");
+#end c

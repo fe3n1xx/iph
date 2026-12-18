@@ -1,0 +1,16 @@
+#start i
+    #i <sub.e.iph> as sub
+#end i
+#start d
+    #d msg "";
+    #d m1 "Step 1\n";
+    #d m2 "Step 2\n";
+#end d
+run()iph
+#skip f
+#start c
+    #repeat 2 (::1:msg:m1::2:msg:m2::) {
+        out(msg);
+    }
+    rs(sub);
+#end c

@@ -29,6 +29,8 @@ typedef enum {
     TOK_RPAREN,       // )
     TOK_LBRACE,       // {
     TOK_RBRACE,       // }
+    TOK_LBRACKET,     // [
+    TOK_RBRACKET,     // ]
     TOK_SEMI,         // ;
     TOK_COLON,        // :
     TOK_DOUBLE_COLON, // ::
@@ -74,6 +76,7 @@ typedef struct {
     int col;             // Current column (1-indexed)
     int token_start_col; // Column where the current token began
     int expect_value;    // Context flag: 1 if '/' should start a float literal
+    int after_def;
 } Lexer;
 
 // Functions

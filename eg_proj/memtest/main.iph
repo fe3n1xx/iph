@@ -1,0 +1,27 @@
+#start i
+    #i <memory.h.iph>
+#end i
+#start d
+    #d buf ##;
+    #d copyBuf ##;
+#end d
+run()iph
+#skip f
+#start c
+    buf = memAlloc(#32#);
+    memWriteStr(buf, "Heap Memory!");
+    out("Allocated at: ", buf, " -> ", memReadStr(buf), "\n");
+
+    /* Overwrite first byte ('H' = 72 -> 'J' = 74) */
+    memWriteByte(buf, #1#, #74#);
+    out("Modified: ", memReadStr(buf), "\n");
+
+    /* Resize & copy buffer */
+    buf = memRealloc(buf, #64#);
+    copyBuf = memAlloc(#64#);
+    memCopy(copyBuf, buf, #64#);
+    out("Copied: ", memReadStr(copyBuf), "\n");
+
+    memFree(buf);
+    memFree(copyBuf);
+#end c

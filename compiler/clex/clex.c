@@ -42,14 +42,6 @@ static int match(Lexer* lexer, char expected) {
     return 1;
 }
 
-static Token scan_raw_number(Lexer* lexer) {
-    while (isdigit((unsigned char)peek(lexer))) {
-        advance(lexer);
-    }
-    return make_token(lexer, TOK_RAW_NUM);
-}
-
-
 static Token make_token(Lexer* lexer, TokenType type) {
     Token token;
     token.type = type;
@@ -68,6 +60,13 @@ static Token error_token(Lexer* lexer, const char* message) {
     token.line = lexer->line;
     token.col = lexer->token_start_col;
     return token;
+}
+
+static Token scan_raw_number(Lexer* lexer) {
+    while (isdigit((unsigned char)peek(lexer))) {
+        advance(lexer);
+    }
+    return make_token(lexer, TOK_RAW_NUM);
 }
 
 static void skip_whitespace_and_comments(Lexer* lexer) {
@@ -153,7 +152,7 @@ static Token scan_hash(Lexer* lexer) {
         return make_token(lexer, TOK_INT);
     }
 
-    // Directive: #start, #end, #skip, #d, #f, #t, #i, #global, #ct
+    // Directive: #start, #end, #skip, #d, #f, #ct, #i, #global, #repeat
     if (isalpha((unsigned char)next)) {
         while (isalpha((unsigned char)peek(lexer))) {
             advance(lexer);
@@ -166,7 +165,6 @@ static Token scan_hash(Lexer* lexer) {
 
 static Token scan_string(Lexer* lexer) {
     while (!is_at_end(lexer) && peek(lexer) != '"') {
-        // Handle escape sequences like \" or \n
         if (peek(lexer) == '\\' && peek_next(lexer) != '\0') {
             advance(lexer);
         }
@@ -182,7 +180,6 @@ static Token scan_string(Lexer* lexer) {
 }
 
 static Token scan_slash(Lexer* lexer) {
-    // If we aren't expecting a literal value, '/' is division
     if (!lexer->expect_value) {
         return make_token(lexer, TOK_SLASH);
     }
@@ -214,15 +211,15 @@ static Token scan_angle(Lexer* lexer) {
 
     // Boolean literal: <<True>> or <<False>>
     if (next == '<') {
-        advance(lexer); // consume second '<'
+        advance(lexer);
         while (!is_at_end(lexer) && isalpha((unsigned char)peek(lexer))) {
             advance(lexer);
         }
         if (peek(lexer) != '>' || peek_next(lexer) != '>') {
             return error_token(lexer, "Unterminated boolean literal (expected '>>')");
         }
-        advance(lexer); // consume first '>'
-        advance(lexer); // consume second '>'
+        advance(lexer);
+        advance(lexer);
 
         int len = (int)(lexer->current - lexer->start);
         if (!((len == 8 && strncmp(lexer->start, "<<True>>", 8) == 0) ||
@@ -240,26 +237,34 @@ static Token scan_angle(Lexer* lexer) {
         if (peek(lexer) != '>') {
             return error_token(lexer, "Unterminated filepath/include literal (expected closing '>')");
         }
-        advance(lexer); // consume '>'
+        advance(lexer);
         return make_token(lexer, TOK_FILEPATH);
     }
+
     if (match(lexer, '=')) {
         return make_token(lexer, TOK_LT_EQ);
     }
     return make_token(lexer, TOK_LT);
-
-    return error_token(lexer, "Unexpected '<'");
 }
 
-
-// Update context flag so '/' knows whether to act as float delimiter or division
 static void update_expect_value(Lexer* lexer, TokenType type) {
     switch (type) {
+        case TOK_KW_RETURN:
         case TOK_EQUAL:
+        case TOK_EQ_EQ:
+        case TOK_BANG_EQ:
+        case TOK_LT:
+        case TOK_LT_EQ:
+        case TOK_GT:
+        case TOK_GT_EQ:
+        case TOK_AND:
+        case TOK_OR:
         case TOK_LPAREN:
+        case TOK_LBRACKET:
         case TOK_COMMA:
         case TOK_PIPE:
         case TOK_COLON:
+        case TOK_DOUBLE_COLON:
         case TOK_PLUS:
         case TOK_MINUS:
         case TOK_STAR:
@@ -267,16 +272,22 @@ static void update_expect_value(Lexer* lexer, TokenType type) {
             lexer->expect_value = 1;
             break;
 
-        // After '#d varName', the next token is the initial value (e.g., #d x //;)
         case TOK_IDENT:
-            // Keep expect_value = 1 if it was already set by '#d'
+            if (lexer->after_def) {
+                lexer->expect_value = 1;
+                lexer->after_def = 0;
+            } else {
+                lexer->expect_value = 0;
+            }
             break;
 
         case TOK_DIRECTIVE:
             if (lexer->current - lexer->start == 2 && strncmp(lexer->start, "#d", 2) == 0) {
                 lexer->expect_value = 1;
+                lexer->after_def = 1;
             } else {
                 lexer->expect_value = 0;
+                lexer->after_def = 0;
             }
             break;
 
@@ -285,6 +296,7 @@ static void update_expect_value(Lexer* lexer, TokenType type) {
             break;
     }
 }
+
 
 Token clex_next_token(Lexer* lexer) {
     skip_whitespace_and_comments(lexer);
@@ -301,6 +313,8 @@ Token clex_next_token(Lexer* lexer) {
 
     if (isalpha((unsigned char)c) || c == '_') {
         tok = scan_identifier(lexer);
+    } else if (isdigit((unsigned char)c)) {
+        tok = scan_raw_number(lexer);
     } else if (c == '#') {
         tok = scan_hash(lexer);
     } else if (c == '"') {
@@ -315,6 +329,8 @@ Token clex_next_token(Lexer* lexer) {
             case ')': tok = make_token(lexer, TOK_RPAREN); break;
             case '{': tok = make_token(lexer, TOK_LBRACE); break;
             case '}': tok = make_token(lexer, TOK_RBRACE); break;
+            case '[': tok = make_token(lexer, TOK_LBRACKET); break;
+            case ']': tok = make_token(lexer, TOK_RBRACKET); break;
             case ';': tok = make_token(lexer, TOK_SEMI); break;
             case ':': tok = make_token(lexer, match(lexer, ':') ? TOK_DOUBLE_COLON : TOK_COLON); break;
             case ',': tok = make_token(lexer, match(lexer, ',') ? TOK_DOUBLE_COMMA : TOK_COMMA); break;

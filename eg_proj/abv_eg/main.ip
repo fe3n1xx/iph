@@ -1,0 +1,18 @@
+#skip i
+#start d
+    #d stringVar "";
+#end d
+run()iph
+#skip f
+#start c
+    /**/
+    stringVar = "Hello!!!";
+    /*Print the information about stingVar*/
+    out("Variable name: ", stringVar.name, "\n");
+    out("Variable value: ", stringVar.value, "\n");
+    out("Variable type: ", stringVar.type, "\n");
+    out("Variable address: ", stringVar.address, "\n");
+    out("Variable pointer: ", stringVar.ptr, "\n");
+
+    stringVar.deleteVariable();
+#end c

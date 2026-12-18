@@ -1,0 +1,20 @@
+#start i
+    #i <oop.biiph>
+#end i
+#start d
+    #d jeff $$;
+#end d
+run()iph
+#start f
+    #ct (start: $, end: $, fName: person) {
+        name | "",
+        age | ##
+    };
+#end f
+#start c
+    jeff = $"Jeffery", #58#$;
+    out("Name: ", jeff.name, "\n");
+    jeff.age = cl(jeff.age / 2);
+    out("Age: ", jeff.age, "\n");
+    jeff.deleteVariable();
+#end c

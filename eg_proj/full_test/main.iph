@@ -1,0 +1,47 @@
+#start i
+    #i <models.h.iph>
+#end i
+
+#start d
+    #d u1 $$;
+    #d scores[];
+    #d grid[][];
+    #d tempFile </tmp/iph_full_test.txt>;
+    #d stepMsg "";
+    #d s1 "Step 1: Checking arrays...\n";
+    #d s2 "Step 2: Checking file I/O...\n";
+#end d
+
+run(arg[1])iph
+
+#skip f
+
+#start c
+    out(banner);
+
+    /* 1. Test cross-file custom type + string concatenation */
+    u1 = $"Jeffery", #95#$;
+    greet(u1.name + " (" + arg[1] + ")");
+
+    /* 2. Test 1-indexed 1D & 2D arrays */
+    scores = [#10#, #20#, #30#];
+    grid[1][2] = "MatrixCell";
+    out("Array[2] = ", scores[2], " | Grid[1][2] = " + grid[1][2] + "\n");
+
+    /* 3. Test #repeat with ::...:: algorithm schedule */
+    #repeat 2 (::1:stepMsg:s1::2:stepMsg:s2::) {
+        out(stepMsg);
+    }
+
+    /* 4. Test #if / #else if / #else + File I/O */
+    #if (scores[2] == #20#) {
+        tempFile.writef("User: " + u1.name + "\n");
+        tempFile.appendf("Status: Passed!\n");
+        out(tempFile.openf());
+        tempFile.deletef();
+    } #else if (scores[2] == #10#) {
+        out("Score was 10\n");
+    } #else {
+        out("Unexpected score\n");
+    }
+#end c

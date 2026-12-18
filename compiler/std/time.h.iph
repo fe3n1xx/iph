@@ -1,0 +1,19 @@
+#skip d
+
+#start f
+    #global #f unixTime() {
+        return __time_now();
+    };
+
+    #global #f timestamp() {
+        return __time_fmt();
+    };
+
+    #global #f sleepMs(ms, ##) {
+        __sleep_ms(ms);
+    };
+
+    #global #f sleepSec(sec, ##) {
+        __sleep_ms(cl(sec * #1000#));
+    };
+#end f

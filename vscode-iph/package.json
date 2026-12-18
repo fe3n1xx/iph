@@ -1,0 +1,69 @@
+{
+  "name": "iph-language",
+  "displayName": "IPH Language Support",
+  "description": "Syntax highlighting and live compiler error diagnostics for the IPH programming language.",
+  "version": "1.0.0",
+  "publisher": "fe3n1xx",
+  "license": "",
+  "icon": "icons/iph_logo.png",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "iph",
+        "aliases": [ "IPH", "iph" ],
+        "extensions": [ ".iph", ".ip" ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/iph_logo_128x128.png",
+          "dark": "./icons/iph_logo_128x128.png"
+        }
+      },
+      {
+        "id": "iph-header",
+        "aliases": [ "IPH Header", "iph-header" ],
+        "extensions": [ ".h.iph", ".h.ip" ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/h_iph_logo_128x128.png",
+          "dark": "./icons/h_iph_logo_128x128.png"
+        }
+      },
+      {
+        "id": "iph-extension",
+        "aliases": [ "IPH Extension", "iph-extension" ],
+        "extensions": [ ".e.iph", ".e.ip" ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/e_iph_logo_128x128.png",
+          "dark": "./icons/e_iph_logo_128x128.png"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "iph",
+        "scopeName": "source.iph",
+        "path": "./syntaxes/iph.tmLanguage.json"
+      },
+      {
+        "language": "iph-header",
+        "scopeName": "source.iph",
+        "path": "./syntaxes/iph.tmLanguage.json"
+      },
+      {
+        "language": "iph-extension",
+        "scopeName": "source.iph",
+        "path": "./syntaxes/iph.tmLanguage.json"
+      }
+    ]
+  }
+
+}

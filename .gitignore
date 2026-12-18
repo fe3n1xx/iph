@@ -1,2 +1,7 @@
 .vscode/
 compiler/translator/main
+*.cx
+*/build/
+iph_out_*.c
+*.cx.c
+*.nts

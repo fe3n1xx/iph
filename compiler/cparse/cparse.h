@@ -3,11 +3,9 @@
 
 #include "../clex/clex.h"
 
-// Forward declarations
 typedef struct Expr Expr;
 typedef struct Stmt Stmt;
 
-// Built-in IPH data types
 typedef enum {
     IPH_TYPE_UNKNOWN,
     IPH_TYPE_INT,
@@ -16,20 +14,23 @@ typedef enum {
     IPH_TYPE_BOOL,
     IPH_TYPE_FILEPATH,
     IPH_TYPE_CUSTOM,
+    IPH_TYPE_ARRAY,
     IPH_TYPE_NULL
 } IphDataType;
 
 // ==========================================
-// 1. EXPRESSIONS (Values, Math, Calls)
+// 1. EXPRESSIONS
 // ==========================================
 typedef enum {
     EXPR_LITERAL,      // #213#, /3.14/, "Hi", <<True>>, </path>, NULL
-    EXPR_IDENT,        // variable name (e.g., num1)
-    EXPR_PROP_ACCESS,  // var.value, var.name, var.type, var.address, var.ptr, p1.age
+    EXPR_IDENT,        // variable name
+    EXPR_PROP_ACCESS,  // var.value, var.name, p1.age
+    EXPR_INDEX,        // arr[1], grid[1][2]
+    EXPR_ARRAY_LIT,    // [1, 2, 3]
     EXPR_BINARY,       // a + b, a == b, a && b
     EXPR_UNARY,        // !flag, -x
     EXPR_CL,           // cl(...) math wrapper
-    EXPR_CALL,         // func(arg1, arg2) or str(#12#)
+    EXPR_CALL,         // func(arg1, arg2), str(#12#), fp.openf()
     EXPR_CUSTOM_LIT    // $"Jeffery", #58#$
 } ExprKind;
 
@@ -48,8 +49,18 @@ struct Expr {
 
         struct {
             Expr* object;
-            Token property; // value, name, type, address, ptr, or custom field
+            Token property;
         } prop;
+
+        struct {
+            Expr* object;
+            Expr* index;
+        } index_expr;
+
+        struct {
+            Expr** elements;
+            int count;
+        } array_lit;
 
         struct {
             Expr* left;
@@ -68,6 +79,7 @@ struct Expr {
 
         struct {
             Token callee;
+            Expr* receiver; // non-NULL for method calls like fp.openf()
             Expr** args;
             int arg_count;
         } call;
@@ -75,28 +87,28 @@ struct Expr {
         struct {
             char start_sym;
             char end_sym;
+            Token type_name;
             Expr** fields;
             int field_count;
         } custom_lit;
+
     } as;
 };
 
 // ==========================================
-// 2. STATEMENTS (Actions, Loops, Control Flow)
+// 2. STATEMENTS
 // ==========================================
-
-// One entry inside ::1:toPrint:helloOne::
 typedef struct {
-    Expr* iteration;  // e.g., 1, variable, or cl(...)
-    Token target_var; // e.g., toPrint
-    Expr* value_expr; // e.g., helloOne
+    Expr* iteration;
+    Token target_var;
+    Expr* value_expr;
 } AlgoRule;
 
 typedef enum {
-    STMT_ASSIGN,       // x = expr; or x.value = expr;
-    STMT_EXPR,         // standalone call like out("Hi"); or rs(main);
-    STMT_VAR_METHOD,   // x.deleteVariable(); or x.addVariableArray(name, type);
-    STMT_IF,           // if (cond) { ... } else { ... }
+    STMT_ASSIGN,       // x = expr; x.value = expr; arr[1][2] = expr;
+    STMT_EXPR,         // out("Hi"); rs(main); fp.appendf("Text");
+    STMT_VAR_METHOD,   // x.deleteVariable(); x.addVariableArray(name, type);
+    STMT_IF,           // #if (cond) { ... } #else if (...) { ... } #else { ... }
     STMT_REPEAT,       // #repeat 2 (::...::) { ... }
     STMT_RETURN        // return expr;
 } StmtKind;
@@ -106,7 +118,7 @@ struct Stmt {
     int line;
     union {
         struct {
-            Expr* target; // EXPR_IDENT or EXPR_PROP_ACCESS
+            Expr* target; // EXPR_IDENT, EXPR_PROP_ACCESS, or EXPR_INDEX
             Expr* value;
         } assign;
 
@@ -116,9 +128,9 @@ struct Stmt {
 
         struct {
             Token var_name;
-            Token method_name; // deleteVariable or addVariableArray
-            Token arg_name;    // used for addVariableArray(name, type)
-            Token arg_type;    // used for addVariableArray(name, type)
+            Token method_name;
+            Token arg_name;
+            Token arg_type;
         } var_method;
 
         struct {
@@ -130,15 +142,15 @@ struct Stmt {
         } if_stmt;
 
         struct {
-            Expr* count;        // raw number, #int#, var, or cl(...)
-            AlgoRule* algos;    // optional ::...:: rules
+            Expr* count;
+            AlgoRule* algos;
             int algo_count;
             Stmt** body;
             int body_count;
         } repeat_stmt;
 
         struct {
-            Expr* value; // NULL if bare 'return;'
+            Expr* value;
         } return_stmt;
     } as;
 };
@@ -146,47 +158,41 @@ struct Stmt {
 // ==========================================
 // 3. TOP-LEVEL DECLARATIONS & PROGRAM AST
 // ==========================================
-
-// #i <file.h.iph> [as alias]
 typedef struct {
     Token path;
-    Token alias;     // length == 0 if no 'as' alias
+    Token alias;
     int line;
 } IncludeNode;
 
-// [#global] #d name init_value;
 typedef struct {
     int is_global;
     Token name;
     Expr* init_value;
     IphDataType inferred_type;
+    int array_dims; // 0 if scalar, 1 for [], 2 for [][], 3 for [][][]
     int line;
 } DefNode;
 
-// Field inside #ct: name | ""
 typedef struct {
     Token name;
     IphDataType field_type;
 } CustomField;
 
-// [#global] #ct (start: $, end: $, fName: person) { ... };
 typedef struct {
     int is_global;
     char start_sym;
     char end_sym;
-    Token type_name; // optional fName (empty if omitted)
+    Token type_name;
     CustomField* fields;
     int field_count;
     int line;
 } CustomTypeNode;
 
-// Function parameter: (toPrint, "")
 typedef struct {
     Token name;
     IphDataType param_type;
 } ParamNode;
 
-// [#global] #f name(p1, "" ,, p2, ##) { ... };
 typedef struct {
     int is_global;
     Token name;
@@ -197,15 +203,17 @@ typedef struct {
     int line;
 } FuncNode;
 
-// Complete parsed .iph file
 typedef struct {
     IncludeNode* includes;
     int include_count;
+    int has_oop;
 
     DefNode* defs;
     int def_count;
 
-    int has_run; // 1 if run()iph was present
+    int has_run;
+    Token run_arg_name; // e.g., "arg" in run(arg[2])iph (length 0 if none)
+    int run_arg_count;  // e.g., 2 in run(arg[2])iph
 
     CustomTypeNode* custom_types;
     int custom_type_count;
@@ -226,13 +234,14 @@ typedef struct {
     Token previous;
     int had_error;
     int panic_mode;
+    int has_oop;
 
-    // Active custom type markers registered in #f (e.g., '$')
     CustomTypeNode* registered_types;
     int registered_type_count;
 } Parser;
 
 void cparse_init(Parser* parser, Lexer* lexer);
+void cparse_register_custom_type(Parser* parser, CustomTypeNode ct);
 ProgramNode* cparse_program(Parser* parser);
 void cparse_free_program(ProgramNode* program);
 

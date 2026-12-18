@@ -1,0 +1,37 @@
+#start d
+    #global #d NULL_PTR #0#;
+#end d
+
+#start f
+    #global #f memAlloc(bytes, ##) {
+        return __mem_alloc(bytes);
+    };
+
+    #global #f memRealloc(addr, ## ,, newBytes, ##) {
+        return __mem_realloc(addr, newBytes);
+    };
+
+    #global #f memFree(addr, ##) {
+        __mem_free(addr);
+    };
+
+    #global #f memWriteByte(addr, ## ,, offset, ## ,, byteVal, ##) {
+        __mem_write_byte(addr, offset, byteVal);
+    };
+
+    #global #f memReadByte(addr, ## ,, offset, ##) {
+        return __mem_read_byte(addr, offset);
+    };
+
+    #global #f memWriteStr(addr, ## ,, text, "") {
+        __mem_write_str(addr, text);
+    };
+
+    #global #f memReadStr(addr, ##) {
+        return __mem_read_str(addr);
+    };
+
+    #global #f memCopy(dstAddr, ## ,, srcAddr, ## ,, bytes, ##) {
+        __mem_copy(dstAddr, srcAddr, bytes);
+    };
+#end f

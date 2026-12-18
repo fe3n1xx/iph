@@ -1,0 +1,67 @@
+#start i
+    #i <maths.h.iph>
+    #i <cryptokit.h.iph>
+    #i <json.h.iph>
+#end i
+
+#start d
+    #d badge ^%;
+    #d nums[];
+    #d matrix[][];
+    #d reportFile </tmp/iph_full_test_2.txt>;
+    #d userPass "";
+    #d hashed "";
+    #d cipher "";
+    #d payload "{}";
+#end d
+
+run(arg[1])iph
+
+#start f
+    #ct (start: ^, end: %, fName: tag) {
+        label | "",
+        level | ##
+    };
+#end f
+
+#start c
+    out("=== IPH Full Test 2 (Stdlib + Crypto + JSON + Custom Delimiters) ===\n");
+
+    /* 1. Asymmetric custom type delimiters (^...%) */
+    badge = ^"SecurityAudit", #7#%;
+    out("Tag: " + badge.label + " (Level ", badge.level, ")\n");
+
+    /* 2. Built-in <maths.h.iph> */
+    out("PI = ", PI, " | pow(2, 5) = ", pow(#2#, #5#), " | sqrt(81) = ", sqrt(#81#), "\n");
+
+    /* 3. Built-in <cryptokit.h.iph> + in(...) + #if / #else if / #else */
+    userPass = in("Enter a secret password to hash & encrypt: ");
+    hashed = sha256(userPass);
+    cipher = encrypt(userPass, "MasterKey99");
+
+    out("SHA-256:   " + hashed + "\n");
+    out("Encrypted: " + cipher + "\n");
+    out("Decrypted: " + decrypt(cipher, "MasterKey99") + "\n");
+
+    #if (verifyHash(userPass, hashed) == <<True>>) {
+        out("Hash Verification: PASSED\n");
+    } #else {
+        out("Hash Verification: FAILED\n");
+    }
+
+    /* 4. Built-in <json.h.iph> + 1-indexed arrays + File I/O */
+    nums = [#100#, #200#, #300#];
+    matrix[1][2] = "Verified";
+
+    payload = jsonAdd(EMPTY_JSON, "operator", arg[1]);
+    payload = jsonAdd(payload, "status", matrix[1][2]);
+    payload = jsonAdd(payload, "checksum", hashed);
+    out("JSON Payload: " + payload + "\n");
+    out("Extracted Status: " + jsonGet(payload, "status") + "\n");
+
+    payload = jsonRemove(payload, "checksum");
+    reportFile.writef("Audit Report:\n");
+    reportFile.appendf(payload + "\n");
+    out(reportFile.openf());
+    reportFile.deletef();
+#end c

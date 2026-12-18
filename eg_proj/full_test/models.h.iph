@@ -1,0 +1,14 @@
+#start d
+    #global #d banner "=== IPH v1.0dev Full Feature Test ===\n";
+#end d
+
+#start f
+    #global #ct (start: $, end: $, fName: user) {
+        name | "",
+        score | ##
+    };
+
+    #global #f greet(who, "") {
+        out("Welcome, " + who + "!\n");
+    };
+#end f

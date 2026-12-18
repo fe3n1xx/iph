@@ -1,0 +1,9 @@
+#skip d
+
+#start f
+    #global #f rollCredits() {
+        out("\n\nThank you for using iph\n");
+        out("IPH has been made and maintained by nelle (fe3n1xx - github)\n");
+        out("end()iph\n");
+    };
+#end f

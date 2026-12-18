@@ -1,0 +1,18 @@
+#skip d
+
+#start f
+    #global #f randInt(minVal, ## ,, maxVal, ##) {
+        return __rand_int(minVal, maxVal);
+    };
+
+    #global #f randFloat() {
+        return __rand_flt();
+    };
+
+    #global #f randBool() {
+        #if (__rand_int(#0#, #1#) == #1#) {
+            return <<True>>;
+        }
+        return <<False>>;
+    };
+#end f

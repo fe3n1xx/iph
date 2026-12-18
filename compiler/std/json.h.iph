@@ -1,0 +1,17 @@
+#start d
+    #global #d EMPTY_JSON "{}";
+#end d
+
+#start f
+    #global #f jsonGet(jsonStr, "" ,, key, "") {
+        return __json_get(jsonStr, key);
+    };
+
+    #global #f jsonAdd(jsonStr, "" ,, key, "" ,, val, "") {
+        return __json_add(jsonStr, key, val);
+    };
+
+    #global #f jsonRemove(jsonStr, "" ,, key, "") {
+        return __json_remove(jsonStr, key);
+    };
+#end f

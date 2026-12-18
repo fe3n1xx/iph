@@ -1,0 +1,22 @@
+#skip d
+
+#start f
+    #global #f sha256(text, "") {
+        return __sha256(text);
+    };
+
+    #global #f verifyHash(text, "" ,, expectedHash, "") {
+        #if (__sha256(text) == expectedHash) {
+            return <<True>>;
+        }
+        return <<False>>;
+    };
+
+    #global #f encrypt(text, "" ,, secretKey, "") {
+        return __encrypt(text, secretKey);
+    };
+
+    #global #f decrypt(cipherHex, "" ,, secretKey, "") {
+        return __decrypt(cipherHex, secretKey);
+    };
+#end f

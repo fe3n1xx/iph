@@ -1,0 +1,56 @@
+#start i
+    #i <oop.biiph>
+    #i <credits.h.iph>
+#end i
+
+#start d
+    #d player #100#;
+    #d p1 $$;
+    #d p2 ^%;
+    #d anonItem @?;
+#end d
+
+run(arg[1])iph
+
+#start f
+    /* Named custom type */
+    #ct (start: $, end: $, fName: person) {
+        name | "",
+        age | ##
+    };
+
+    /* Anonymous custom type (fName omitted) */
+    #ct (start: @, end: ?) {
+        code | ##
+    };
+#end f
+
+#start c
+    out("=== IPH Full Test 3 (ABV + tch + Anonymous #ct + Credits) ===\n");
+    out("CLI Arg[1]: " + arg[1] + "\n");
+
+    /* 1. Test Array-Based Variable (ABV) sub-entries */
+    player.addVariableArray(nickname, str);
+    player.addVariableArray(isOnline, bool);
+    player.nickname = "Ace";
+    player.isOnline = <<True>>;
+
+    out("ABV vName: ", player.vName, " | Value: ", player.value, "\n");
+    out("ABV Custom Sub-Vars -> nickname: " + player.nickname + " | isOnline: ", player.isOnline, "\n");
+
+    /* 2. Test #ct + tch(...) delimiter switching */
+    p1 = $"Jeffery", #58#$;
+    tch(person, start: ^, end: %);
+    p2 = ^"Alice", #30#%;
+    out("Person 1 ($...$): " + p1.name + " | Person 2 (^...%): " + p2.name + "\n");
+
+    /* 3. Test anonymous #ct (no fName) */
+    anonItem = @#404#?;
+    out("Anonymous #ct code: ", anonItem.code, "\n");
+
+    /* 4. Roll credits from <credits.h.iph> */
+    rollCredits();
+
+    /* Clean up ABV memory */
+    player.deleteVariable();
+#end c

@@ -1,0 +1,35 @@
+#start d
+    #global #d LOCALHOST "127.0.0.1";
+#end d
+
+#start f
+    #global #f startServer(port, ##) {
+        return __net_listen(port);
+    };
+
+    #global #f acceptClient(serverSock, ##) {
+        return __net_accept(serverSock);
+    };
+
+    #global #f connectTo(host, "" ,, port, ##) {
+        return __net_connect(host, port);
+    };
+
+    #global #f netSend(sock, ## ,, data, "") {
+        __net_send(sock, data);
+    };
+
+    #global #f netRecv(sock, ##) {
+        return __net_recv(sock);
+    };
+
+    #global #f netClose(sock, ##) {
+        __net_close(sock);
+    };
+
+    #global #f httpRespond(clientSock, ## ,, body, "") {
+        #d header "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\n";
+        __net_send(clientSock, header + body);
+        __net_close(clientSock);
+    };
+#end f
