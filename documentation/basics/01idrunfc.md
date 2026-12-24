@@ -14,7 +14,7 @@ RUN - Run - Include runtime arguments
 F - Functions/Types - Define functions and types
 C - Code - Your code
 ```
-To put your code into one of these sections, use `#start` and `#stop` <br>
+To put your code into one of these sections, use `#start` and `#end` <br>
 NOTE: Contents must be indented - example:
 ```
 #start i
